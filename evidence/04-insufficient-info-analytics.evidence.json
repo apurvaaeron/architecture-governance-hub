@@ -1,11 +1,11 @@
 {
-  "evidence_id": "4279c60d-7c54-449b-8d9f-081a5e7d377c",
-  "evaluated_at": "2026-12-14T07:39:46.587503Z",
-  "git_commit_sha": "351116a",
+  "evidence_id": "00ba4d35-9286-4e27-a5b6-071c18d37924",
+  "evaluated_at": "2026-12-14T08:13:01.819881Z",
+  "git_commit_sha": "7182ed8",
   "rule_pack": {
     "pack_id": "enterprise-arch-governance",
-    "version": "2026.12.1",
-    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+    "version": "2026.12.2",
+    "sha256": "7dad944c05a7587c21c34a2d0b2a3d95c1c7ea63beab1421448add48ebfe9131"
   },
   "submission": {
     "submission_id": "SUB-004-analytics-pipeline",
@@ -13,7 +13,7 @@
     "owner_team": "Risk Analytics Engineering",
     "change_type": "new_service",
     "tier": "tier_1",
-    "manifest_sha256": "e94a0f1abe2293457c7939ca4600a9269e082faa3ba5a5445388df373b73301f",
+    "manifest_sha256": "912e9d0d62c3e086f54dc76c67271ba7ff00df8f8558b65f17475af05ffbbf0a",
     "raw_manifest_snapshot": {
       "submission_id": "SUB-004-analytics-pipeline",
       "service_name": "market-risk-analytics",
@@ -26,7 +26,16 @@
         "rbac_enforced": true
       },
       "data": {
-        "handles_pii": false
+        "handles_pii": false,
+        "classification": "confidential",
+        "data_owner": "Head of Market Risk Data",
+        "lineage": {
+          "catalog_registered": "unknown",
+          "automated_capture": true,
+          "upstream_sources": [
+            "market-data-feed"
+          ]
+        }
       },
       "tech": {
         "runtime": "python-3.12"
@@ -42,9 +51,9 @@
   "overall_verdict": "INSUFFICIENT_INFO",
   "summary": {
     "FAIL": 0,
-    "INSUFFICIENT_INFO": 2,
+    "INSUFFICIENT_INFO": 3,
     "EXCEPTION": 0,
-    "PASS": 1,
+    "PASS": 2,
     "NOT_APPLICABLE": 2
   },
   "rule_results": [
@@ -135,6 +144,54 @@
       "domain": "regulatory",
       "outcome": "NOT_APPLICABLE",
       "reason": "Submission outside rule scope."
+    },
+    {
+      "rule_id": "DAT-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "ef7ecdf1f217727276e57d361b79716c5b6fa95f945ea5a73500c9ad9f267df3",
+      "domain": "data",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "data.classification": "confidential",
+        "data.data_owner": "Head of Market Risk Data",
+        "data.handles_pii": false
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Data is classified and an accountable owner is declared; any PII-bearing data is confidential or restricted."
+    },
+    {
+      "rule_id": "DAT-002",
+      "rule_version": "1.0.0",
+      "rule_sha256": "0c1f713126f0c9ebda964dca89be284ea6a06048f727c273f0e3aeecfdf14ff7",
+      "domain": "data",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "INSUFFICIENT_INFO",
+      "checked_inputs": {
+        "data.lineage.catalog_registered": "unknown",
+        "data.lineage.automated_capture": true,
+        "data.lineage.upstream_sources": [
+          "market-data-feed"
+        ]
+      },
+      "missing_inputs": [
+        "data.lineage.catalog_registered"
+      ],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": {
+        "action": "CLARIFICATION_REQUIRED",
+        "assignee": "Risk Analytics Engineering",
+        "missing_fields": [
+          "data.lineage.catalog_registered"
+        ]
+      },
+      "expected_outcome_guidance": "Declare catalogue registration, automated lineage capture, and upstream data sources."
     }
   ],
   "exceptions_applied": [],
@@ -150,6 +207,30 @@
       "specialist_role": "SRE / Platform Architect",
       "required_artifact": "Failover / Chaos Test Evidence & Blast-Radius Plan",
       "reason": "Declared RTO/RPO targets must be backed by human-verified failover testing and cross-domain blast-radius review."
+    },
+    {
+      "rule_id": "DAT-001",
+      "specialist_role": "Data Owner / Data Steward",
+      "required_artifact": "Data owner attestation against the enterprise data catalogue",
+      "reason": "Automation checks that the declared label is consistent with the PII flag; it cannot inspect actual data content (e.g. PII hidden in free-text fields)."
+    },
+    {
+      "rule_id": "DAT-002",
+      "specialist_role": "Data Steward",
+      "required_artifact": "Lineage completeness review for critical data elements",
+      "reason": "Automation confirms lineage is registered and captured automatically; whether it covers every critical data element and transformation needs steward review."
     }
-  ]
+  ],
+  "input_validation": {
+    "valid": true,
+    "schema": "manifest.schema.json",
+    "schema_sha256": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "errors": []
+  },
+  "schemas": {
+    "rule-pack.schema.json": "7bf074fc60cc96322894e8a7a8f964eb4db730f942be3b3e80577dec41022d62",
+    "rule.schema.json": "d217c3349b9c5ac94d41a7f49633194feee3d2f4714f953e0191a3899d8dc7dd",
+    "manifest.schema.json": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "exception.schema.json": "de47143f274982185875a472e71278d19cb8bb6e60e09eddb3e92c38595d2a7e"
+  }
 }

@@ -9,6 +9,13 @@ security:
   rbac_enforced: true
 data:
   handles_pii: false
+  classification: confidential
+  data_owner: Head of Settlement Operations
+  lineage:
+    catalog_registered: true
+    automated_capture: true
+    upstream_sources: [swift-gateway]
+    downstream_consumers: [settlement-ledger]
 tech:
   runtime: java-11
 resilience:

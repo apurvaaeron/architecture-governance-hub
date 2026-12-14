@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "title",
+    "domain",
+    "severity",
+    "adr_ref",
+    "scope",
+    "rationale",
+    "required_inputs",
+    "checks",
+    "expected_outcomes",
+    "escalation"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z]{3}-\\d{3}$"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "title": {"type": "string"},
+    "domain": {
+      "type": "string",
+      "enum": ["security", "data", "technology", "tech", "resilience", "regulatory"]
+    },
+    "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+    "adr_ref": {"type": "string", "pattern": "^docs/adrs/.+\\.md$"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["change_types", "tiers", "conditions"],
+      "properties": {
+        "change_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "enum": ["new_service", "bau_change", "architecture_change"]}
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "enum": ["tier_1", "tier_2", "tier_3"]}
+        },
+        "conditions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/condition"}
+        }
+      }
+    },
+    "rationale": {"type": "string", "minLength": 20},
+    "required_inputs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string"}
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/check"}
+    },
+    "expected_outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "fail", "insufficient_info", "exception"],
+      "properties": {
+        "pass": {"type": "string"},
+        "fail": {"type": "string"},
+        "insufficient_info": {"type": "string"},
+        "exception": {"type": "string"}
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner_role", "sla_hours", "queue"],
+      "properties": {
+        "owner_role": {"type": "string"},
+        "sla_hours": {"type": "integer", "minimum": 1},
+        "queue": {"type": "string", "pattern": "^ARCH-[A-Z]+$"}
+      }
+    },
+    "manual_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_for_tiers", "artifact", "specialist_role", "reason"],
+      "properties": {
+        "required_for_tiers": {
+          "type": "array",
+          "items": {"type": "string", "enum": ["tier_1", "tier_2", "tier_3"]}
+        },
+        "artifact": {"type": "string"},
+        "specialist_role": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "operator", "value"],
+      "properties": {
+        "field": {"type": "string"},
+        "operator": {"type": "string", "enum": ["equals", "in", "gte", "lte"]},
+        "value": {}
+      },
+      "if": {
+        "properties": {"operator": {"const": "in"}},
+        "required": ["operator"]
+      },
+      "then": {"properties": {"value": {"type": "array"}}}
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "operator", "value"],
+      "properties": {
+        "field": {"type": "string"},
+        "operator": {"type": "string", "enum": ["equals", "in", "gte", "lte"]},
+        "value": {},
+        "when": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/condition"}
+        }
+      },
+      "if": {
+        "properties": {"operator": {"const": "in"}},
+        "required": ["operator"]
+      },
+      "then": {"properties": {"value": {"type": "array"}}}
+    }
+  }
+}

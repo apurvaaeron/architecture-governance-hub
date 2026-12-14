@@ -20,8 +20,8 @@ Modern regulated enterprises need architecture governance that operates at engin
 | Challenge | Status | What Is Included |
 |---|---|---|
 | **1. End-to-End Workflow** | Conceptual Design | Vendor-neutral architecture, stage interfaces, HITL branching diagram (`C1-end-to-end-workflow.mmd`) |
-| **2. Architecture & Governance as Code** | **Implemented POC** + Design | 5 versioned YAML rules (`SEC-001`, `SEC-002`, `TEC-001`, `RES-001`, `REG-001`), `pack.yaml`, 2 ADRs |
-| **3. Automated Tollgate Checks** | **Implemented POC** + Design | Deterministic Python engine (`engine/evaluator.py`), 4 synthetic submissions (`PASS`, `FAIL`, `EXCEPTION`, `INSUFFICIENT_INFO`), automated test suite (`engine/test_evaluator.py`) |
+| **2. Architecture & Governance as Code** | **Implemented POC** + Design | 7 versioned YAML rules (`SEC-001`, `SEC-002`, `TEC-001`, `RES-001`, `REG-001`, `DAT-001`, `DAT-002`), 4 JSON Schemas, `pack.yaml`, 3 ADRs |
+| **3. Automated Tollgate Checks** | **Implemented POC** + Design | Deterministic Python engine (`engine/evaluator.py`), 5 synthetic submissions, automated test suite (`engine/test_evaluator.py`) |
 | **4. Evidence & Manual Review** | **Implemented POC** + Design | Version-pinned JSON evidence generator (`evidence/*.evidence.json`), SHA-256 input/rule hashing, Git SHA pinning, manual review checklists + boundary matrix |
 | **5. AI & Architecture Intelligence** | Conceptual Design | Full Primary Use Case design (all 6 AI governance pillars) + Second Use Case outline (`C5-ai-governance-pipeline.mmd`) |
 | **6. Architecture Transition Paths** | Conceptual Design | Graph-based current→intermediate→target method, sequencing trade-offs, human validation gates (`C6-transition-paths.mmd`) |
@@ -49,9 +49,10 @@ Modern regulated enterprises need architecture governance that operates at engin
 ### Challenge 2: Architecture & Governance as Code
 *Diagram:* `docs/diagrams/C2-governance-as-code-model.mmd`
 
-- **Approach:** Pair every human-readable ADR (`.md` + `.mmd`) with one or more **version-controlled, machine-readable rules** (`.yaml`) bundled under a semantically versioned `pack.yaml`. Each rule explicitly encodes `id`, `version`, `domain`, `severity`, `adr_ref`, `scope` (`change_types`, `tiers`, conditional predicates like `data.handles_pii == true`), `rationale`, `required_inputs`, deterministic `checks`, `expected_outcomes` (for all 4 states), `escalation` routing, and `manual_review_triggers`.
+- **Approach:** Pair every human-readable ADR (`.md` + `.mmd`) with one or more **version-controlled, machine-readable rules** (`.yaml`) bundled under a semantically versioned `pack.yaml`. Draft 2020-12 JSON Schemas validate the pack, rules, manifests, and exceptions before their YAML is used. Each rule explicitly encodes `id`, `version`, `domain`, `severity`, `adr_ref`, `scope` (`change_types`, `tiers`, conditional predicates like `data.handles_pii == true`), `rationale`, `required_inputs`, deterministic `checks`, `expected_outcomes` (for all 4 states), `escalation` routing, and `manual_review_triggers`. Dedicated `DAT-001` and `DAT-002` rules govern data classification and lineage.
 - **Required Inputs:** Regulatory mandates, enterprise security/data/resilience policies, approved ADRs, CODEOWNERS review approvals.
-- **Expected Outputs:** Immutable, schema-validated, semantically versioned rule pack consumable by CI/CD and engineering tooling.
+- **Expected Outputs:** Immutable, JSON-Schema-validated, semantically versioned rule pack consumable by CI/CD and engineering tooling.
+- **Data Governance Rules:** `DAT-001` requires classification, an accountable data owner, and confidential/restricted labels for PII; `DAT-002` requires catalogue registration and automated lineage for confidential/restricted data, with steward review for lineage completeness.
 - **Key Decision & Trade-off:** Declarative YAML rules are chosen for the POC because domain architects and auditors can read and review them directly in PRs without learning a specialized DSL. For complex cross-resource IaC graph policies in production, the same rule metadata contract can wrap **OPA/Rego** policies.
 - **Assumptions & Limitations:** Declarative manifests rely on truthful declarations unless cross-checked against IaC/runtime state (addressed by Challenge 5's Drift Detector).
 
@@ -60,11 +61,11 @@ Modern regulated enterprises need architecture governance that operates at engin
 ### Challenge 3: Automated Tollgate Checks
 *Diagram:* `docs/diagrams/C3-tollgate-state-machine.mmd`
 
-- **Approach:** Apply a deterministic four-stage evaluation pipeline per rule:
+- **Approach:** Validate the manifest's structure and taxonomy against JSON Schema before applying the deterministic four-stage evaluation pipeline per rule. Invalid manifests return `INSUFFICIENT_INFO` with clarification routing and no rule results; invalid packs, rules, or waivers stop execution with exit code 3.
   1. **Scope Matching:** Skip rules whose `change_types`, `tiers`, or conditional scope predicates do not match (`NOT_APPLICABLE`, logged for transparency).
   2. **Input Completeness Check:** If any path in `required_inputs` is missing, `null`, empty, or `"unknown"`, return `INSUFFICIENT_INFO` with exact missing field names.
-  3. **Deterministic Condition Evaluation:** Execute typed operators (`equals`, `in`, `gte`, `lte`, `boolean_true`) against declared inputs. All passing → `PASS`.
-  4. **Exception Verification:** On check failure, query the Exception Registry for an entry matching `(submission_id, rule_id)` where `status == approved`, `expires_at > now`, and both `approver` and `compensating_controls` are populated. Valid waiver → `EXCEPTION`; missing, unapproved, or expired waiver → `FAIL`.
+  3. **Deterministic Condition Evaluation:** Execute typed operators (`equals`, `in`, `gte`, `lte`) against declared inputs. All passing → `PASS`; check-level `when` predicates conditionally apply checks.
+  4. **Exception Verification:** On check failure, query the schema-validated Exception Registry for an entry matching `(submission_id, rule_id)` where `status == approved` and `expires_at > now`. Valid waiver → `EXCEPTION`; missing, unapproved, or expired waiver → `FAIL`.
 - **Roll-Up Precedence:** `FAIL` > `INSUFFICIENT_INFO` > `EXCEPTION` > `PASS`.
 - **Escalation Logic:**
   - `FAIL` → Block delivery; escalate to domain owner queue (`ARCH-SEC`, `ARCH-DATA`, `ARCH-RES`, `ARCH-GOV`) with severity-based SLA.
@@ -73,6 +74,8 @@ Modern regulated enterprises need architecture governance that operates at engin
   - `PASS` → Clear automated gate; attach any triggered manual review checklist.
 - **Required Inputs:** Solution manifest (`architecture-manifest.yaml`), pinned rule pack, active exception records.
 - **Expected Outputs:** Per-rule verdicts, overall roll-up verdict, missing-input list, escalation routing metadata, CLI exit code for CI enforcement.
+- **Rule Coverage:** Seven rules cover encryption, PII controls, approved runtime, disaster recovery, audit retention, data classification (`DAT-001`), and data lineage (`DAT-002`).
+- **Exit Codes:** `PASS`/`EXCEPTION` = 0, `FAIL` = 1, `INSUFFICIENT_INFO` = 2, and governance configuration/runtime errors = 3.
 - **Key Decision & Trade-off:**
   - *Deterministic over LLM-only:* Pure LLM scoring is non-deterministic and risks hallucinated passes on regulatory controls. Deterministic evaluation guarantees reproducibility and auditability; LLMs remain advisory upstream.
   - *Separating `INSUFFICIENT_INFO` from `FAIL`:* Treating missing data as a hard security failure causes alert fatigue and misroutes clarification tasks to security teams. Separating the two keeps escalation queues high-signal.

@@ -1,5 +1,5 @@
 pack_id: enterprise-arch-governance
-version: "2026.12.1"
+version: "2026.12.2"
 owner: Enterprise Architecture Review Board
 effective_date: "2026-12-01"
 rules:
@@ -8,3 +8,5 @@ rules:
   - TEC-001-approved-runtime.yaml
   - RES-001-dr-tier.yaml
   - REG-001-audit-retention.yaml
+  - DAT-001-data-classification.yaml
+  - DAT-002-data-lineage.yaml

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["submission_id", "service_name", "owner_team", "change_type", "tier"],
+  "properties": {
+    "submission_id": {"type": "string", "pattern": "^SUB-"},
+    "service_name": {"type": "string"},
+    "owner_team": {"type": "string"},
+    "change_type": {"type": "string", "enum": ["new_service", "bau_change", "architecture_change"]},
+    "tier": {"type": "string", "enum": ["tier_1", "tier_2", "tier_3"]},
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "encryption_at_rest": {"type": "string"},
+        "encryption_in_transit": {"type": "string"},
+        "rbac_enforced": {"$ref": "#/$defs/boolean_or_unknown"}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "handles_pii": {"$ref": "#/$defs/boolean_or_unknown"},
+        "pii_tokenization": {"$ref": "#/$defs/boolean_or_unknown"},
+        "classification": {
+          "anyOf": [
+            {"type": "string", "enum": ["public", "internal", "confidential", "restricted"]},
+            {"$ref": "#/$defs/unknown"}
+          ]
+        },
+        "data_owner": {"type": "string"},
+        "lineage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "catalog_registered": {"$ref": "#/$defs/boolean_or_unknown"},
+            "automated_capture": {"$ref": "#/$defs/boolean_or_unknown"},
+            "upstream_sources": {"$ref": "#/$defs/string_array_or_unknown"},
+            "downstream_consumers": {"$ref": "#/$defs/string_array_or_unknown"}
+          }
+        }
+      }
+    },
+    "tech": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {"type": "string"}
+      }
+    },
+    "resilience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "multi_az": {"$ref": "#/$defs/boolean_or_unknown"},
+        "rto_minutes": {"$ref": "#/$defs/nonnegative_integer_or_unknown"},
+        "rpo_minutes": {"$ref": "#/$defs/nonnegative_integer_or_unknown"}
+      }
+    },
+    "regulatory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "in_scope": {"$ref": "#/$defs/boolean_or_unknown"},
+        "immutable_audit_log": {"$ref": "#/$defs/boolean_or_unknown"},
+        "retention_years": {"$ref": "#/$defs/nonnegative_integer_or_unknown"}
+      }
+    }
+  },
+  "$defs": {
+    "unknown": {"type": "string", "enum": ["unknown", "tbd", "n/a"]},
+    "boolean_or_unknown": {
+      "anyOf": [
+        {"type": "boolean"},
+        {"$ref": "#/$defs/unknown"}
+      ]
+    },
+    "nonnegative_integer_or_unknown": {
+      "anyOf": [
+        {"type": "integer", "minimum": 0},
+        {"$ref": "#/$defs/unknown"}
+      ]
+    },
+    "string_array_or_unknown": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}},
+        {"$ref": "#/$defs/unknown"}
+      ]
+    }
+  }
+}

@@ -19,12 +19,14 @@ flowchart LR
     end
 
     subgraph EVAL["Tollgate Evaluation"]
+        VAL["JSON Schema Validation\nDraft 2020-12\nManifest, pack, rules & exceptions"]
         ENG["Deterministic Policy Engine\nEvaluates Manifest against Pinned Pack"]
+        VAL --> ENG
     end
 
     REG --> ADR
     RISK --> ADR
     WA --> ADR
-    PACK --> ENG
-    MAN --> ENG
-    EXC --> ENG
+    PACK --> VAL
+    MAN --> VAL
+    EXC --> VAL

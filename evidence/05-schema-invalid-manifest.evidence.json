@@ -1,0 +1,70 @@
+{
+  "evidence_id": "781e3b2f-ebdc-4f64-bca8-ca9bb1524ac9",
+  "evaluated_at": "2026-12-14T08:13:02.184035Z",
+  "git_commit_sha": "7182ed8",
+  "rule_pack": {
+    "pack_id": "enterprise-arch-governance",
+    "version": "2026.12.2",
+    "sha256": "7dad944c05a7587c21c34a2d0b2a3d95c1c7ea63beab1421448add48ebfe9131"
+  },
+  "submission": {
+    "submission_id": "SUB-005-schema-invalid",
+    "service_name": "cardholder-profile-service",
+    "owner_team": "Card Services Engineering",
+    "change_type": "new_service",
+    "tier": "tier_9",
+    "manifest_sha256": "33ecc6278deee00f4688f820cddc94d39cabaf447b1042bb88976b96449af9b2",
+    "raw_manifest_snapshot": {
+      "submission_id": "SUB-005-schema-invalid",
+      "service_name": "cardholder-profile-service",
+      "owner_team": "Card Services Engineering",
+      "change_type": "new_service",
+      "tier": "tier_9",
+      "security": {
+        "encryption_at_reset": "AES-256-KMS",
+        "encryption_in_transit": "TLS-1.3",
+        "rbac_enforced": true
+      },
+      "data": {
+        "handles_pii": true,
+        "pii_tokenization": true,
+        "classification": "confidential",
+        "data_owner": "Card Data Owner"
+      },
+      "tech": {
+        "runtime": "java-21"
+      }
+    }
+  },
+  "overall_verdict": "INSUFFICIENT_INFO",
+  "summary": {
+    "FAIL": 0,
+    "INSUFFICIENT_INFO": 0,
+    "EXCEPTION": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 0
+  },
+  "rule_results": [],
+  "exceptions_applied": [],
+  "manual_review_checklist": [],
+  "input_validation": {
+    "valid": false,
+    "schema": "manifest.schema.json",
+    "schema_sha256": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "errors": [
+      "security: Additional properties are not allowed ('encryption_at_reset' was unexpected)",
+      "tier: 'tier_9' is not one of ['tier_1', 'tier_2', 'tier_3']"
+    ]
+  },
+  "schemas": {
+    "rule-pack.schema.json": "7bf074fc60cc96322894e8a7a8f964eb4db730f942be3b3e80577dec41022d62",
+    "rule.schema.json": "d217c3349b9c5ac94d41a7f49633194feee3d2f4714f953e0191a3899d8dc7dd",
+    "manifest.schema.json": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "exception.schema.json": "de47143f274982185875a472e71278d19cb8bb6e60e09eddb3e92c38595d2a7e"
+  },
+  "escalation": {
+    "action": "CLARIFICATION_REQUIRED",
+    "assignee": "Card Services Engineering",
+    "reason": "Manifest failed schema validation"
+  }
+}

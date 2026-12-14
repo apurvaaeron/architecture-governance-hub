@@ -1,11 +1,11 @@
 {
-  "evidence_id": "663ca837-9745-4f10-9840-b32e1c5c16ac",
-  "evaluated_at": "2026-12-14T07:39:46.510761Z",
-  "git_commit_sha": "351116a",
+  "evidence_id": "b1fc68ca-54ee-4e4e-9667-5ca072b99613",
+  "evaluated_at": "2026-12-14T08:13:01.539639Z",
+  "git_commit_sha": "7182ed8",
   "rule_pack": {
     "pack_id": "enterprise-arch-governance",
-    "version": "2026.12.1",
-    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+    "version": "2026.12.2",
+    "sha256": "7dad944c05a7587c21c34a2d0b2a3d95c1c7ea63beab1421448add48ebfe9131"
   },
   "submission": {
     "submission_id": "SUB-003-legacy-adapter",
@@ -13,7 +13,7 @@
     "owner_team": "Clearing & Settlement Engineering",
     "change_type": "bau_change",
     "tier": "tier_2",
-    "manifest_sha256": "0b252e7c604e2111c768e4fb128e883fd046b2b79b7aca7f2d7f4b9427e59131",
+    "manifest_sha256": "87dca5207733ff7ded97898cf3f6e1e22ded6ec9ce565053c4a31f0b1570ee31",
     "raw_manifest_snapshot": {
       "submission_id": "SUB-003-legacy-adapter",
       "service_name": "swift-settlement-adapter",
@@ -26,7 +26,19 @@
         "rbac_enforced": true
       },
       "data": {
-        "handles_pii": false
+        "handles_pii": false,
+        "classification": "confidential",
+        "data_owner": "Head of Settlement Operations",
+        "lineage": {
+          "catalog_registered": true,
+          "automated_capture": true,
+          "upstream_sources": [
+            "swift-gateway"
+          ],
+          "downstream_consumers": [
+            "settlement-ledger"
+          ]
+        }
       },
       "tech": {
         "runtime": "java-11"
@@ -48,7 +60,7 @@
     "FAIL": 0,
     "INSUFFICIENT_INFO": 0,
     "EXCEPTION": 1,
-    "PASS": 2,
+    "PASS": 4,
     "NOT_APPLICABLE": 2
   },
   "rule_results": [
@@ -134,6 +146,46 @@
       "exception_id": null,
       "escalation": null,
       "expected_outcome_guidance": "Immutable audit logging with >= 7-year retention verified."
+    },
+    {
+      "rule_id": "DAT-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "ef7ecdf1f217727276e57d361b79716c5b6fa95f945ea5a73500c9ad9f267df3",
+      "domain": "data",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "data.classification": "confidential",
+        "data.data_owner": "Head of Settlement Operations",
+        "data.handles_pii": false
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Data is classified and an accountable owner is declared; any PII-bearing data is confidential or restricted."
+    },
+    {
+      "rule_id": "DAT-002",
+      "rule_version": "1.0.0",
+      "rule_sha256": "0c1f713126f0c9ebda964dca89be284ea6a06048f727c273f0e3aeecfdf14ff7",
+      "domain": "data",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "data.lineage.catalog_registered": true,
+        "data.lineage.automated_capture": true,
+        "data.lineage.upstream_sources": [
+          "swift-gateway"
+        ]
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Sensitive data is registered in the enterprise catalogue with automated lineage capture enabled."
     }
   ],
   "exceptions_applied": [
@@ -160,6 +212,24 @@
       "specialist_role": "Principal / Domain Architect",
       "required_artifact": "Architecture Trade-off ADR (for novel runtime requests)",
       "reason": "Verify compensating controls for active waiver."
+    },
+    {
+      "rule_id": "DAT-002",
+      "specialist_role": "Data Steward",
+      "required_artifact": "Lineage completeness review for critical data elements",
+      "reason": "Automation confirms lineage is registered and captured automatically; whether it covers every critical data element and transformation needs steward review."
     }
-  ]
+  ],
+  "input_validation": {
+    "valid": true,
+    "schema": "manifest.schema.json",
+    "schema_sha256": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "errors": []
+  },
+  "schemas": {
+    "rule-pack.schema.json": "7bf074fc60cc96322894e8a7a8f964eb4db730f942be3b3e80577dec41022d62",
+    "rule.schema.json": "d217c3349b9c5ac94d41a7f49633194feee3d2f4714f953e0191a3899d8dc7dd",
+    "manifest.schema.json": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "exception.schema.json": "de47143f274982185875a472e71278d19cb8bb6e60e09eddb3e92c38595d2a7e"
+  }
 }

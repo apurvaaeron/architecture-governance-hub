@@ -1,0 +1,39 @@
+id: DAT-002
+version: "1.0.0"
+title: Catalogue Registration and Automated Data Lineage
+domain: data
+severity: high
+adr_ref: docs/adrs/ADR-003-data-classification-and-lineage.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2, tier_3]
+  conditions:
+    - field: data.classification
+      operator: in
+      value: [confidential, restricted]
+rationale: BCBS 239 requires traceability of risk data, and GDPR Article 30 requires records of processing activities.
+required_inputs:
+  - data.lineage.catalog_registered
+  - data.lineage.automated_capture
+  - data.lineage.upstream_sources
+checks:
+  - field: data.lineage.catalog_registered
+    operator: equals
+    value: true
+  - field: data.lineage.automated_capture
+    operator: equals
+    value: true
+expected_outcomes:
+  pass: Sensitive data is registered in the enterprise catalogue with automated lineage capture enabled.
+  fail: Block the change until catalogue registration and automated lineage capture are enabled.
+  insufficient_info: Declare catalogue registration, automated lineage capture, and upstream data sources.
+  exception: Any exception requires Chief Data Office approval and a time-bound lineage remediation plan.
+escalation:
+  owner_role: Chief Data Office - Data Governance Lead
+  sla_hours: 48
+  queue: ARCH-DATAGOV
+manual_review:
+  required_for_tiers: [tier_1, tier_2]
+  artifact: Lineage completeness review for critical data elements
+  specialist_role: Data Steward
+  reason: Automation confirms lineage is registered and captured automatically; whether it covers every critical data element and transformation needs steward review.

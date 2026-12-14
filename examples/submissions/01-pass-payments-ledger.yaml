@@ -10,6 +10,13 @@ security:
 data:
   handles_pii: true
   pii_tokenization: true
+  classification: restricted
+  data_owner: Head of Payments Data
+  lineage:
+    catalog_registered: true
+    automated_capture: true
+    upstream_sources: [payments-gateway, core-banking-ledger]
+    downstream_consumers: [regulatory-reporting, finance-general-ledger]
 tech:
   runtime: java-21
 resilience:

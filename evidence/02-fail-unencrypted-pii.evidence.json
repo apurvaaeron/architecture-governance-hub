@@ -1,11 +1,11 @@
 {
-  "evidence_id": "b153b422-d6fe-4221-b518-f9dd6b436944",
-  "evaluated_at": "2026-12-14T07:39:46.434050Z",
-  "git_commit_sha": "351116a",
+  "evidence_id": "c6e4cf8f-6d94-4b54-9f11-b81679c4c4c2",
+  "evaluated_at": "2026-12-14T08:13:01.312470Z",
+  "git_commit_sha": "7182ed8",
   "rule_pack": {
     "pack_id": "enterprise-arch-governance",
-    "version": "2026.12.1",
-    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+    "version": "2026.12.2",
+    "sha256": "7dad944c05a7587c21c34a2d0b2a3d95c1c7ea63beab1421448add48ebfe9131"
   },
   "submission": {
     "submission_id": "SUB-002-unencrypted-pii",
@@ -13,7 +13,7 @@
     "owner_team": "Retail Onboarding Squad",
     "change_type": "bau_change",
     "tier": "tier_1",
-    "manifest_sha256": "3e0702e8075a07d79fcc3806a56bed76c1e239dd5cf289c4db3cb914d5741b4e",
+    "manifest_sha256": "6f9312f3ebb3a2735e3a4177b4509109b7cde45b1dc1b2a9998b1de2bfc3fff8",
     "raw_manifest_snapshot": {
       "submission_id": "SUB-002-unencrypted-pii",
       "service_name": "customer-onboarding-api",
@@ -27,7 +27,9 @@
       },
       "data": {
         "handles_pii": true,
-        "pii_tokenization": false
+        "pii_tokenization": false,
+        "classification": "internal",
+        "data_owner": "Retail Onboarding Product Owner"
       },
       "tech": {
         "runtime": "node-20"
@@ -46,11 +48,11 @@
   },
   "overall_verdict": "FAIL",
   "summary": {
-    "FAIL": 3,
+    "FAIL": 4,
     "INSUFFICIENT_INFO": 0,
     "EXCEPTION": 0,
     "PASS": 2,
-    "NOT_APPLICABLE": 0
+    "NOT_APPLICABLE": 1
   },
   "rule_results": [
     {
@@ -199,6 +201,48 @@
         "queue": "ARCH-REG"
       },
       "expected_outcome_guidance": "Block deployment until immutable audit logging and >= 7-year retention are configured."
+    },
+    {
+      "rule_id": "DAT-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "ef7ecdf1f217727276e57d361b79716c5b6fa95f945ea5a73500c9ad9f267df3",
+      "domain": "data",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "FAIL",
+      "checked_inputs": {
+        "data.classification": "internal",
+        "data.data_owner": "Retail Onboarding Product Owner",
+        "data.handles_pii": true
+      },
+      "missing_inputs": [],
+      "failed_checks": [
+        {
+          "field": "data.classification",
+          "operator": "in",
+          "expected": [
+            "confidential",
+            "restricted"
+          ],
+          "actual": "internal"
+        }
+      ],
+      "exception_id": null,
+      "escalation": {
+        "action": "BLOCK_AND_ESCALATE",
+        "owner_role": "Chief Data Office - Data Governance Lead",
+        "sla_hours": 24,
+        "queue": "ARCH-DATAGOV"
+      },
+      "expected_outcome_guidance": "Block the change until the PII-bearing data is classified confidential or restricted."
+    },
+    {
+      "rule_id": "DAT-002",
+      "rule_version": "1.0.0",
+      "rule_sha256": "0c1f713126f0c9ebda964dca89be284ea6a06048f727c273f0e3aeecfdf14ff7",
+      "domain": "data",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "Submission outside rule scope."
     }
   ],
   "exceptions_applied": [],
@@ -226,6 +270,24 @@
       "specialist_role": "Compliance Officer",
       "required_artifact": "Regulatory Control Mapping & Audit Log Sample",
       "reason": "Automated check confirms retention setting; legal sufficiency of logged fields requires Compliance review."
+    },
+    {
+      "rule_id": "DAT-001",
+      "specialist_role": "Data Owner / Data Steward",
+      "required_artifact": "Data owner attestation against the enterprise data catalogue",
+      "reason": "Automation checks that the declared label is consistent with the PII flag; it cannot inspect actual data content (e.g. PII hidden in free-text fields)."
     }
-  ]
+  ],
+  "input_validation": {
+    "valid": true,
+    "schema": "manifest.schema.json",
+    "schema_sha256": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "errors": []
+  },
+  "schemas": {
+    "rule-pack.schema.json": "7bf074fc60cc96322894e8a7a8f964eb4db730f942be3b3e80577dec41022d62",
+    "rule.schema.json": "d217c3349b9c5ac94d41a7f49633194feee3d2f4714f953e0191a3899d8dc7dd",
+    "manifest.schema.json": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "exception.schema.json": "de47143f274982185875a472e71278d19cb8bb6e60e09eddb3e92c38595d2a7e"
+  }
 }

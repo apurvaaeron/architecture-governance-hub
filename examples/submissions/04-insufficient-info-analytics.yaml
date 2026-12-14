@@ -9,6 +9,12 @@ security:
   rbac_enforced: true
 data:
   handles_pii: false
+  classification: confidential
+  data_owner: Head of Market Risk Data
+  lineage:
+    catalog_registered: unknown
+    automated_capture: true
+    upstream_sources: [market-data-feed]
 tech:
   runtime: python-3.12
 resilience:

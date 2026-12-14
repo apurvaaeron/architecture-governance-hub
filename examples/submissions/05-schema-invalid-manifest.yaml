@@ -1,0 +1,16 @@
+submission_id: SUB-005-schema-invalid
+service_name: cardholder-profile-service
+owner_team: Card Services Engineering
+change_type: new_service
+tier: tier_9
+security:
+  encryption_at_reset: AES-256-KMS
+  encryption_in_transit: TLS-1.3
+  rbac_enforced: true
+data:
+  handles_pii: true
+  pii_tokenization: true
+  classification: confidential
+  data_owner: Card Data Owner
+tech:
+  runtime: java-21

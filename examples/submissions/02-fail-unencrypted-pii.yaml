@@ -10,6 +10,8 @@ security:
 data:
   handles_pii: true
   pii_tokenization: false
+  classification: internal
+  data_owner: Retail Onboarding Product Owner
 tech:
   runtime: node-20
 resilience:

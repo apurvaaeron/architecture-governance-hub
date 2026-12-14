@@ -1,11 +1,11 @@
 {
-  "evidence_id": "59015b58-ab57-4fa4-9fcb-6af0d6321ee9",
-  "evaluated_at": "2026-12-14T07:39:46.359242Z",
-  "git_commit_sha": "351116a",
+  "evidence_id": "009f3abd-7930-44d1-8d31-378fc0cab374",
+  "evaluated_at": "2026-12-14T08:13:01.074815Z",
+  "git_commit_sha": "7182ed8",
   "rule_pack": {
     "pack_id": "enterprise-arch-governance",
-    "version": "2026.12.1",
-    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+    "version": "2026.12.2",
+    "sha256": "7dad944c05a7587c21c34a2d0b2a3d95c1c7ea63beab1421448add48ebfe9131"
   },
   "submission": {
     "submission_id": "SUB-001-payments-ledger",
@@ -13,7 +13,7 @@
     "owner_team": "Core Payments Engineering",
     "change_type": "new_service",
     "tier": "tier_1",
-    "manifest_sha256": "dfa7f5207c672dbcbbfd56b1467e04beacad35d5fcfde80e172897ab8bf9e927",
+    "manifest_sha256": "fd77b096c381b41076db79cc244fc56afb22f104ed15f3e527bcd9b0551329f3",
     "raw_manifest_snapshot": {
       "submission_id": "SUB-001-payments-ledger",
       "service_name": "payments-ledger-service",
@@ -27,7 +27,21 @@
       },
       "data": {
         "handles_pii": true,
-        "pii_tokenization": true
+        "pii_tokenization": true,
+        "classification": "restricted",
+        "data_owner": "Head of Payments Data",
+        "lineage": {
+          "catalog_registered": true,
+          "automated_capture": true,
+          "upstream_sources": [
+            "payments-gateway",
+            "core-banking-ledger"
+          ],
+          "downstream_consumers": [
+            "regulatory-reporting",
+            "finance-general-ledger"
+          ]
+        }
       },
       "tech": {
         "runtime": "java-21"
@@ -49,7 +63,7 @@
     "FAIL": 0,
     "INSUFFICIENT_INFO": 0,
     "EXCEPTION": 0,
-    "PASS": 5,
+    "PASS": 7,
     "NOT_APPLICABLE": 0
   },
   "rule_results": [
@@ -142,6 +156,47 @@
       "exception_id": null,
       "escalation": null,
       "expected_outcome_guidance": "Immutable audit logging with >= 7-year retention verified."
+    },
+    {
+      "rule_id": "DAT-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "ef7ecdf1f217727276e57d361b79716c5b6fa95f945ea5a73500c9ad9f267df3",
+      "domain": "data",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "data.classification": "restricted",
+        "data.data_owner": "Head of Payments Data",
+        "data.handles_pii": true
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Data is classified and an accountable owner is declared; any PII-bearing data is confidential or restricted."
+    },
+    {
+      "rule_id": "DAT-002",
+      "rule_version": "1.0.0",
+      "rule_sha256": "0c1f713126f0c9ebda964dca89be284ea6a06048f727c273f0e3aeecfdf14ff7",
+      "domain": "data",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-003-data-classification-and-lineage.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "data.lineage.catalog_registered": true,
+        "data.lineage.automated_capture": true,
+        "data.lineage.upstream_sources": [
+          "payments-gateway",
+          "core-banking-ledger"
+        ]
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Sensitive data is registered in the enterprise catalogue with automated lineage capture enabled."
     }
   ],
   "exceptions_applied": [],
@@ -169,6 +224,30 @@
       "specialist_role": "Compliance Officer",
       "required_artifact": "Regulatory Control Mapping & Audit Log Sample",
       "reason": "Automated check confirms retention setting; legal sufficiency of logged fields requires Compliance review."
+    },
+    {
+      "rule_id": "DAT-001",
+      "specialist_role": "Data Owner / Data Steward",
+      "required_artifact": "Data owner attestation against the enterprise data catalogue",
+      "reason": "Automation checks that the declared label is consistent with the PII flag; it cannot inspect actual data content (e.g. PII hidden in free-text fields)."
+    },
+    {
+      "rule_id": "DAT-002",
+      "specialist_role": "Data Steward",
+      "required_artifact": "Lineage completeness review for critical data elements",
+      "reason": "Automation confirms lineage is registered and captured automatically; whether it covers every critical data element and transformation needs steward review."
     }
-  ]
+  ],
+  "input_validation": {
+    "valid": true,
+    "schema": "manifest.schema.json",
+    "schema_sha256": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "errors": []
+  },
+  "schemas": {
+    "rule-pack.schema.json": "7bf074fc60cc96322894e8a7a8f964eb4db730f942be3b3e80577dec41022d62",
+    "rule.schema.json": "d217c3349b9c5ac94d41a7f49633194feee3d2f4714f953e0191a3899d8dc7dd",
+    "manifest.schema.json": "2ea2a7221ba9426b92b682579cf8dc1accfc570e1ecab1ea7acc30f15567e8c4",
+    "exception.schema.json": "de47143f274982185875a472e71278d19cb8bb6e60e09eddb3e92c38595d2a7e"
+  }
 }

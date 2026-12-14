@@ -1,0 +1,37 @@
+id: DAT-001
+version: "1.0.0"
+title: Data Classification and Accountable Ownership
+domain: data
+severity: critical
+adr_ref: docs/adrs/ADR-003-data-classification-and-lineage.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2, tier_3]
+  conditions: []
+rationale: A classification label with an accountable owner drives the controls, and PII must never be labelled public or internal.
+required_inputs:
+  - data.classification
+  - data.data_owner
+  - data.handles_pii
+checks:
+  - field: data.classification
+    operator: in
+    value: [confidential, restricted]
+    when:
+      - field: data.handles_pii
+        operator: equals
+        value: true
+expected_outcomes:
+  pass: Data is classified and an accountable owner is declared; any PII-bearing data is confidential or restricted.
+  fail: Block the change until the PII-bearing data is classified confidential or restricted.
+  insufficient_info: Declare the data classification, accountable data owner, and PII handling status.
+  exception: Any exception requires Chief Data Office approval and documented compensating controls.
+escalation:
+  owner_role: Chief Data Office - Data Governance Lead
+  sla_hours: 24
+  queue: ARCH-DATAGOV
+manual_review:
+  required_for_tiers: [tier_1]
+  artifact: Data owner attestation against the enterprise data catalogue
+  specialist_role: Data Owner / Data Steward
+  reason: Automation checks that the declared label is consistent with the PII flag; it cannot inspect actual data content (e.g. PII hidden in free-text fields).
