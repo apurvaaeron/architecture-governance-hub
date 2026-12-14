@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph CURR["Current State (Legacy Monolith)"]
+        C1["Core Payments Monolith\nJava 11 (EOL) | Tier-1\n[CMDB-Verified]"]
+        C2["Shared Relational DB\nMixed PII + Ledger Tables\n[CMDB-Verified]"]
+        C3["Downstream Consumers (4)\nDirect DB Read Coupling\n[Inferred — Needs Validation]"]
+        C1 --> C2
+        C3 -.->|"Tight coupling risk"| C2
+    end
+
+    subgraph INT1["Intermediate State 1 (Strangler Facade)"]
+        M1["API Facade + Event Outbox\n(CDC from Legacy DB)"]
+        M2["Isolated New Payments Ledger\nJava 21 | AES-256-KMS | TLS 1.3"]
+        M1 --> M2
+    end
+
+    subgraph INT2["Intermediate State 2 (Dual-Write & Cutover)"]
+        M3["Dual-Write + Automated Reconciliation\nShadow Traffic Verification\nRollback Trigger: >0.01% mismatch"]
+        M4["Consumers Migrated to Versioned APIs\n(Zero Direct DB Reads)"]
+        M3 --> M4
+    end
+
+    subgraph TARG["Target State (Compliant & Decoupled)"]
+        T1["Payments Ledger Service\nJava 21 | Multi-AZ | RTO <= 15m"]
+        T2["Dedicated Encrypted Store\nPII Tokenized | 7-Yr Immutable Audit"]
+        T3["Legacy Monolith Decommissioned"]
+        T1 --> T2
+    end
+
+    CURR -->|"Gate 1: Architect + SRE\nValidate DB consumers"| INT1
+    INT1 -->|"Gate 2: Compliance + Risk\nVerify encryption & audit"| INT2
+    INT2 -->|"Gate 3: Product + SRE\nSign off reconciliation & cutover"| TARG

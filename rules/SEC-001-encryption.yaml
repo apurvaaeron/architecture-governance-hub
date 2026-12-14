@@ -1,0 +1,35 @@
+id: SEC-001
+version: "1.2.0"
+title: Encryption at Rest and in Transit
+domain: security
+severity: critical
+adr_ref: docs/adrs/ADR-001-encryption-and-pii.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2, tier_3]
+  conditions: []
+rationale: Protects customer and financial data from unauthorized disclosure and satisfies regulatory encryption mandates.
+required_inputs:
+  - security.encryption_at_rest
+  - security.encryption_in_transit
+checks:
+  - field: security.encryption_at_rest
+    operator: in
+    value: [AES-256-KMS, AES-256-CMK]
+  - field: security.encryption_in_transit
+    operator: equals
+    value: TLS-1.3
+expected_outcomes:
+  pass: Approved KMS encryption at rest and TLS 1.3 in transit verified.
+  fail: Block deployment until KMS encryption at rest and TLS 1.3 in transit are configured.
+  insufficient_info: Request explicit encryption_at_rest and encryption_in_transit configuration from submitting engineer.
+  exception: Requires Security Architect + Risk Owner sign-off, compensating network isolation, and time-bound expiry.
+escalation:
+  owner_role: Security Architect
+  sla_hours: 24
+  queue: ARCH-SEC
+manual_review:
+  required_for_tiers: [tier_1]
+  artifact: STRIDE Threat Model & Key-Management Review
+  specialist_role: Security Architect
+  reason: Automated check verifies declared encryption settings; custom KMS policies and trust boundaries require specialist review.

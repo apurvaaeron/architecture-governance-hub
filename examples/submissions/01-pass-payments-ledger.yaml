@@ -1,0 +1,22 @@
+submission_id: SUB-001-payments-ledger
+service_name: payments-ledger-service
+owner_team: Core Payments Engineering
+change_type: new_service
+tier: tier_1
+security:
+  encryption_at_rest: AES-256-KMS
+  encryption_in_transit: TLS-1.3
+  rbac_enforced: true
+data:
+  handles_pii: true
+  pii_tokenization: true
+tech:
+  runtime: java-21
+resilience:
+  multi_az: true
+  rto_minutes: 10
+  rpo_minutes: 2
+regulatory:
+  in_scope: true
+  immutable_audit_log: true
+  retention_years: 7

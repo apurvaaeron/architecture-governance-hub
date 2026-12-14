@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph SRC["Enterprise & Regulatory Drivers"]
+        REG["Regulatory Mandates\n(DORA, GDPR, PCI-DSS, Audit)"]
+        RISK["Security, Data & Risk Policies"]
+        WA["Well-Architected Principles"]
+    end
+
+    subgraph HUB["Governance-as-Code Repository (Git + CODEOWNERS)"]
+        ADR["Human-Readable ADR (.md)\nContext, Decision, Rationale,\nConsequences, Trade-offs"]
+        RULE["Machine-Readable Rule (.yaml)\n- id & semantic version\n- domain & severity\n- scope (tier, change_type, conditions)\n- required_inputs & checks\n- expected_outcomes (4 states)\n- escalation & manual_review_triggers"]
+        PACK["Versioned Rule Pack (pack.yaml)\nImmutable Release Tag + SHA-256"]
+        ADR -->|"Translates into\n1..N executable rules"| RULE
+        RULE -->|"Bundled & PR-reviewed\nby Domain Architects"| PACK
+    end
+
+    subgraph SUB["Engineering Change Artifact"]
+        MAN["Solution Manifest\n(architecture-manifest.yaml)\nDeclared facts about service,\nsecurity, data, runtime, DR, audit"]
+        EXC["Exception Record (EXC-*.yaml)\nTime-bound waiver, approver,\nexpiry date, compensating controls"]
+    end
+
+    subgraph EVAL["Tollgate Evaluation"]
+        ENG["Deterministic Policy Engine\nEvaluates Manifest against Pinned Pack"]
+    end
+
+    REG --> ADR
+    RISK --> ADR
+    WA --> ADR
+    PACK --> ENG
+    MAN --> ENG
+    EXC --> ENG

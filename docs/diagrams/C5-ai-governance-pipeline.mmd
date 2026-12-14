@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph PRIMARY["Primary AI Capability: Design-Doc Extractor & Semantic Reviewer"]
+        SRC["Unstructured Inputs\n(PR Diff, Design Doc, Draft ADR)"]
+        SAFE["Safety & Pre-Processing Gate\n- PII / Secret Redaction\n- Prompt-Injection Sanitization"]
+        RAG["Curated RAG Index\n(Approved, Version-Tagged ADRs Only\n— No Drafts / Stale Docs)"]
+        LLM["LLM Extractor & Semantic Reviewer\n(Zero-Data-Retention Endpoint +\nStrict JSON Schema Output)"]
+        LIN["Lineage & Telemetry Logger\n(model_id, prompt_hash, ADR SHAs,\nsource_doc_hash, latency, cost)"]
+        OUT["Advisory Outputs Only\n1. Draft architecture-manifest.yaml + source citations\n2. Semantic narrative gap warnings"]
+        HITL["Mandatory Human Confirmation Gate\nEngineer verifies/edits manifest;\nArchitect reviews semantic flags"]
+        DET["Deterministic Tollgate Engine\n(Challenge 3 — Final Control Authority)"]
+
+        SRC --> SAFE --> LLM
+        RAG --> LLM
+        LLM --> LIN
+        LLM --> OUT --> HITL --> DET
+        SRC -.->|"Fallback if AI unavailable:\nManual manifest entry"| DET
+    end
+
+    subgraph EVAL["Continuous Evaluation & Monitoring Loop"]
+        GOLD["Offline Golden Benchmark\n(Precision/Recall, Citation Faithfulness,\nFalse-Pass Rate — CI Gate)"]
+        MON["Production Monitoring\n(Override Rate, Acceptance Rate,\nTemplate Drift, Cost Alerts)"]
+        HITL -->|"Human edits & overrides\nfeed evaluation set"| MON
+        MON --> GOLD
+    end
+
+    subgraph SECOND["Second Use Case (Outline): Continuous Architecture Drift Detector"]
+        IAC["Deployed Runtime / IaC / CMDB State"]
+        BASE["Approved Manifest Baseline + Rule Pack"]
+        DRIFT["AI-Assisted Drift Analyzer\nFlags unauthorized prod drift\n(e.g., downgraded TLS, uncatalogued DB)\n+ Blast-Radius Context -> Jira Ticket"]
+        IAC --> DRIFT
+        BASE --> DRIFT
+    end

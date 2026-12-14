@@ -1,0 +1,18 @@
+submission_id: SUB-004-analytics-pipeline
+service_name: market-risk-analytics
+owner_team: Risk Analytics Engineering
+change_type: new_service
+tier: tier_1
+security:
+  encryption_at_rest: AES-256-KMS
+  encryption_in_transit: unknown
+  rbac_enforced: true
+data:
+  handles_pii: false
+tech:
+  runtime: python-3.12
+resilience:
+  multi_az: true
+  # rto_minutes and rpo_minutes intentionally omitted to trigger INSUFFICIENT_INFO
+regulatory:
+  in_scope: false

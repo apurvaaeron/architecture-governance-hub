@@ -1,0 +1,22 @@
+submission_id: SUB-002-unencrypted-pii
+service_name: customer-onboarding-api
+owner_team: Retail Onboarding Squad
+change_type: bau_change
+tier: tier_1
+security:
+  encryption_at_rest: NONE
+  encryption_in_transit: TLS-1.2
+  rbac_enforced: false
+data:
+  handles_pii: true
+  pii_tokenization: false
+tech:
+  runtime: node-20
+resilience:
+  multi_az: true
+  rto_minutes: 15
+  rpo_minutes: 5
+regulatory:
+  in_scope: true
+  immutable_audit_log: false
+  retention_years: 3

@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph AUTO["Automated Evidence Capture (Deterministic & Version-Pinned)"]
+        I1["Input Snapshot\n(manifest_sha256 + raw YAML)"]
+        I2["Rule Pack Pin\n(git_commit_sha + rule_pack_version + rule_pack_sha256)"]
+        I3["Per-Rule Verdicts\n(checked inputs, failed checks, missing fields)"]
+        I4["Exception & Approval Metadata\n(exception_id, approver, expiry, compensating controls)"]
+        BUNDLE["Immutable JSON Evidence Bundle\n(evidence_id + UTC timestamp)"]
+        I1 --> BUNDLE
+        I2 --> BUNDLE
+        I3 --> BUNDLE
+        I4 --> BUNDLE
+    end
+
+    subgraph BOUNDARY["Explicit Automation-vs-Human Boundary"]
+        B1{"Can this control be\nverified deterministically\nfrom structured facts?"}
+    end
+
+    BUNDLE --> B1
+
+    subgraph HUMAN["Mandatory Specialist Manual Review (Where Automation Is Insufficient)"]
+        H1["Novel Architecture Trade-offs\nArtifact: ADR + Trade-off Matrix\nRole: Principal / Domain Architect"]
+        H2["Business-Logic Threat Modeling\nArtifact: STRIDE Threat Model\nRole: Security Architect"]
+        H3["Regulatory & Privacy Interpretation\nArtifact: DPIA / Legal Memo\nRole: DPO / Compliance"]
+        H4["Compensating Control Adequacy\nArtifact: Risk Assessment + Control Test\nRole: Risk Owner + Domain Architect"]
+        H5["Cross-Domain Blast Radius\nArtifact: Failure-Mode / Chaos Plan\nRole: SRE / Platform Architect"]
+    end
+
+    B1 -->|"Yes -> Automated verdict\nsufficient for audit"| AUD["WORM Audit Trail\n& Quality Dashboard"]
+    B1 -->|"No -> Automated gate attaches\nManual Review Checklist"| HUMAN
+    HUMAN -->|"Signed human decision\nappended to record"| AUD

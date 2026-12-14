@@ -1,0 +1,39 @@
+id: RES-001
+version: "1.1.0"
+title: Tier-1 Disaster Recovery and Multi-AZ Resilience
+domain: resilience
+severity: critical
+adr_ref: docs/adrs/ADR-002-runtime-resilience-audit.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1]
+  conditions: []
+rationale: Ensures mission-critical Tier-1 services meet enterprise operational resilience and DORA availability targets.
+required_inputs:
+  - resilience.multi_az
+  - resilience.rto_minutes
+  - resilience.rpo_minutes
+checks:
+  - field: resilience.multi_az
+    operator: equals
+    value: true
+  - field: resilience.rto_minutes
+    operator: lte
+    value: 15
+  - field: resilience.rpo_minutes
+    operator: lte
+    value: 5
+expected_outcomes:
+  pass: Tier-1 multi-AZ deployment and RTO/RPO targets verified.
+  fail: Block deployment until multi-AZ, RTO <= 15m, and RPO <= 5m are satisfied.
+  insufficient_info: Provide multi_az, rto_minutes, and rpo_minutes in the manifest.
+  exception: Requires SRE Lead + Operational Risk sign-off with documented failover runbook.
+escalation:
+  owner_role: Resilience / SRE Architect
+  sla_hours: 24
+  queue: ARCH-RES
+manual_review:
+  required_for_tiers: [tier_1]
+  artifact: Failover / Chaos Test Evidence & Blast-Radius Plan
+  specialist_role: SRE / Platform Architect
+  reason: Declared RTO/RPO targets must be backed by human-verified failover testing and cross-domain blast-radius review.

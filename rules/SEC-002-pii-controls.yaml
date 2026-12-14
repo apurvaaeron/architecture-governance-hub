@@ -1,0 +1,38 @@
+id: SEC-002
+version: "1.1.0"
+title: PII Tokenization and Least-Privilege Access Control
+domain: security
+severity: critical
+adr_ref: docs/adrs/ADR-001-encryption-and-pii.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2, tier_3]
+  conditions:
+    - field: data.handles_pii
+      operator: equals
+      value: true
+rationale: Minimizes PII exposure blast radius and enforces GDPR/privacy-by-design controls on all PII-handling workloads.
+required_inputs:
+  - data.pii_tokenization
+  - security.rbac_enforced
+checks:
+  - field: data.pii_tokenization
+    operator: equals
+    value: true
+  - field: security.rbac_enforced
+    operator: equals
+    value: true
+expected_outcomes:
+  pass: PII tokenization and RBAC access control verified.
+  fail: Block deployment until field-level PII tokenization/masking and RBAC are enabled.
+  insufficient_info: Clarify whether PII tokenization and RBAC are enforced before proceeding.
+  exception: Requires DPO + Security Architect approval with compensating data-isolation controls.
+escalation:
+  owner_role: Data Protection Officer
+  sla_hours: 24
+  queue: ARCH-DATA
+manual_review:
+  required_for_tiers: [tier_1, tier_2]
+  artifact: Data Protection Impact Assessment (DPIA)
+  specialist_role: Data Protection Officer (DPO)
+  reason: Automated flags cannot assess legal basis, consent scope, or cross-border residency legality.

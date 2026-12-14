@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph GOV["1. Architecture & Governance Repository (Git VCS)"]
+        A1["ADRs & Standards (.md / .mmd)"]
+        A2["Versioned Machine-Readable Rules (.yaml)"]
+        A3["Exception Registry (Time-Bound Waivers)"]
+        A1 --> A2
+    end
+
+    subgraph ENG["2. Engineering Delivery (Change / BAU PR)"]
+        E1["Code + Design Doc / PR"]
+        E2["Optional AI Pre-Check\n(Extract Draft Manifest + Semantic Hints)"]
+        E3["Human-Confirmed\narchitecture-manifest.yaml"]
+        E1 --> E2 --> E3
+        E1 -.->|"Direct manual entry\n(AI fallback)"| E3
+    end
+
+    subgraph CI["3. Automated Delivery Tollgate (CI/CD Runner)"]
+        T1["Pin Rule Pack Release + Compute Input Hash"]
+        T2["Deterministic Rule Engine\n(Scope -> Completeness -> Policy -> Waivers)"]
+        T1 --> T2
+    end
+
+    A2 -->|"Pinned release tag"| T1
+    A3 -->|"Active waivers"| T2
+    E3 --> T1
+
+    T2 --> D{"4-State Roll-Up Verdict\nFAIL > INSUFFICIENT_INFO > EXCEPTION > PASS"}
+
+    subgraph HITL["4. Branching & Human-in-the-Loop (Issue Tracker / Jira)"]
+        P["PASS\nProceed to Code Review & Deploy\n(+ Manual Review Checklist if triggered)"]
+        I["INSUFFICIENT_INFO\nPause PR -> Clarification Task\nto Submitting Engineer"]
+        X["EXCEPTION\nValid Waiver -> Allow w/ Warning\nExpired/Missing -> Waiver Approval Workflow\n(Domain Architect + Risk Owner)"]
+        F["FAIL\nBlock PR -> Remediation Guidance +\nEscalation to Domain Queue\n(Security / Data / Resilience / Risk)"]
+    end
+
+    D -->|"All pass"| P
+    D -->|"Missing inputs"| I
+    D -->|"Approved waiver"| X
+    D -->|"Violation"| F
+
+    I -.->|"Engineer updates manifest"| E3
+    X -.->|"Approved waiver committed"| A3
+    F -.->|"Engineer remediates"| E1
+
+    subgraph AUD["5. Evidence & Governance Intelligence"]
+        EV["Immutable Evidence Store (WORM)\nInput SHA + Rule SHA + Verdict + Approvals"]
+        DASH["Governance Quality Dashboard\n(Pass Rate, Top Violations, Expiring Waivers, Review SLAs)"]
+        EV --> DASH
+    end
+
+    T2 -->|"Every run emits\nversion-pinned record"| EV
+    HITL -->|"Human decisions &\nsign-offs logged"| EV

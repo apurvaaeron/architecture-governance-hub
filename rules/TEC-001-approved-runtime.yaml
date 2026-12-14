@@ -1,0 +1,31 @@
+id: TEC-001
+version: "1.0.0"
+title: Approved Production Runtime Stack
+domain: tech
+severity: high
+adr_ref: docs/adrs/ADR-002-runtime-resilience-audit.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2, tier_3]
+  conditions: []
+rationale: Prevents security vulnerabilities and operational risk from end-of-life or unsupported runtimes.
+required_inputs:
+  - tech.runtime
+checks:
+  - field: tech.runtime
+    operator: in
+    value: [java-17, java-21, node-20, node-22, python-3.11, python-3.12]
+expected_outcomes:
+  pass: Service runs on an approved LTS runtime.
+  fail: Block deployment until upgraded to an approved LTS runtime or covered by a time-bound migration waiver.
+  insufficient_info: Declare exact tech.runtime version in the solution manifest.
+  exception: Time-bound waiver permitted only with documented migration path and Platform Architect approval.
+escalation:
+  owner_role: Platform Architect
+  sla_hours: 48
+  queue: ARCH-PLAT
+manual_review:
+  required_for_tiers: []
+  artifact: Architecture Trade-off ADR (for novel runtime requests)
+  specialist_role: Principal / Domain Architect
+  reason: Introducing a new runtime requires manual Architecture Review Board trade-off evaluation.

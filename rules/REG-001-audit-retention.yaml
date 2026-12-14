@@ -1,0 +1,38 @@
+id: REG-001
+version: "1.0.0"
+title: Immutable Regulatory Audit Logging and 7-Year Retention
+domain: regulatory
+severity: critical
+adr_ref: docs/adrs/ADR-002-runtime-resilience-audit.md
+scope:
+  change_types: [new_service, bau_change, architecture_change]
+  tiers: [tier_1, tier_2]
+  conditions:
+    - field: regulatory.in_scope
+      operator: equals
+      value: true
+rationale: Satisfies financial regulatory record-keeping and non-repudiation requirements for regulated workloads.
+required_inputs:
+  - regulatory.immutable_audit_log
+  - regulatory.retention_years
+checks:
+  - field: regulatory.immutable_audit_log
+    operator: equals
+    value: true
+  - field: regulatory.retention_years
+    operator: gte
+    value: 7
+expected_outcomes:
+  pass: Immutable audit logging with >= 7-year retention verified.
+  fail: Block deployment until immutable audit logging and >= 7-year retention are configured.
+  insufficient_info: Declare immutable_audit_log and retention_years for this regulated service.
+  exception: Regulatory audit retention generally cannot be waived without Chief Compliance Officer sign-off.
+escalation:
+  owner_role: Compliance & Risk Lead
+  sla_hours: 12
+  queue: ARCH-REG
+manual_review:
+  required_for_tiers: [tier_1]
+  artifact: Regulatory Control Mapping & Audit Log Sample
+  specialist_role: Compliance Officer
+  reason: Automated check confirms retention setting; legal sufficiency of logged fields requires Compliance review.

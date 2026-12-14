@@ -1,0 +1,10 @@
+pack_id: enterprise-arch-governance
+version: "2026.12.1"
+owner: Enterprise Architecture Review Board
+effective_date: "2026-12-01"
+rules:
+  - SEC-001-encryption.yaml
+  - SEC-002-pii-controls.yaml
+  - TEC-001-approved-runtime.yaml
+  - RES-001-dr-tier.yaml
+  - REG-001-audit-retention.yaml

@@ -1,0 +1,21 @@
+submission_id: SUB-003-legacy-adapter
+service_name: swift-settlement-adapter
+owner_team: Clearing & Settlement Engineering
+change_type: bau_change
+tier: tier_2
+security:
+  encryption_at_rest: AES-256-KMS
+  encryption_in_transit: TLS-1.3
+  rbac_enforced: true
+data:
+  handles_pii: false
+tech:
+  runtime: java-11
+resilience:
+  multi_az: true
+  rto_minutes: 30
+  rpo_minutes: 10
+regulatory:
+  in_scope: true
+  immutable_audit_log: true
+  retention_years: 7

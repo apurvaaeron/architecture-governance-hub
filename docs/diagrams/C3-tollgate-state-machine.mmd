@@ -1,0 +1,34 @@
+stateDiagram-v2
+    [*] --> LoadInputs: Receive Manifest + Pinned Rule Pack
+
+    LoadInputs --> ScopeCheck: For each Rule in Pack
+
+    ScopeCheck --> NotApplicable: Scope mismatch\n(tier / change_type / condition)
+    ScopeCheck --> InputCheck: In scope
+
+    InputCheck --> InsufficientInfo: Any required_input missing,\nnull, empty, or "unknown"
+    InputCheck --> PolicyCheck: All required inputs present
+
+    PolicyCheck --> Pass: All deterministic checks pass
+    PolicyCheck --> WaiverCheck: One or more checks fail
+
+    WaiverCheck --> Exception: Active, approved, unexpired waiver\nwith compensating controls found
+    WaiverCheck --> Fail: No waiver OR waiver expired/unapproved
+
+    NotApplicable --> RollUp
+    Pass --> RollUp
+    Exception --> RollUp
+    InsufficientInfo --> RollUp
+    Fail --> RollUp
+
+    state RollUp {
+        [*] --> Precedence
+        Precedence: Overall Verdict Precedence
+        Precedence: 1. Any FAIL -> FAIL (Block + Escalate to Domain Queue)
+        Precedence: 2. Else any INSUFFICIENT_INFO -> INSUFFICIENT_INFO (Clarify)
+        Precedence: 3. Else any EXCEPTION -> EXCEPTION (Warn + Track Expiry)
+        Precedence: 4. Else -> PASS (Clear Automated Gate)
+    }
+
+    RollUp --> EmitEvidence: Pin Hashes, Decisions & Manual Review Checklist
+    EmitEvidence --> [*]

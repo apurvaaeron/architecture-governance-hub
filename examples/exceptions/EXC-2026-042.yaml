@@ -1,0 +1,12 @@
+exception_id: EXC-2026-042
+submission_id: SUB-003-legacy-adapter
+rule_id: TEC-001
+status: approved
+approver: "Priya Nair (Platform Architect & Operational Risk Delegate)"
+approved_at: "2026-11-15T10:00:00Z"
+expires_at: "2027-03-31T23:59:59Z"
+rationale: "Legacy settlement adapter scheduled for Strangler-Fig migration to Java 21 in Q1 2027 (Transition Plan TP-019)."
+compensating_controls:
+  - "Isolated in private VPC subnet with zero direct internet egress"
+  - "Runtime vulnerability scanning (Trivy) enforced on every build"
+  - "Mandatory decommission milestone tracked in Jira EPIC-4410"
