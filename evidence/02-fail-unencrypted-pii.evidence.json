@@ -1,0 +1,231 @@
+{
+  "evidence_id": "b153b422-d6fe-4221-b518-f9dd6b436944",
+  "evaluated_at": "2026-12-14T07:39:46.434050Z",
+  "git_commit_sha": "351116a",
+  "rule_pack": {
+    "pack_id": "enterprise-arch-governance",
+    "version": "2026.12.1",
+    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+  },
+  "submission": {
+    "submission_id": "SUB-002-unencrypted-pii",
+    "service_name": "customer-onboarding-api",
+    "owner_team": "Retail Onboarding Squad",
+    "change_type": "bau_change",
+    "tier": "tier_1",
+    "manifest_sha256": "3e0702e8075a07d79fcc3806a56bed76c1e239dd5cf289c4db3cb914d5741b4e",
+    "raw_manifest_snapshot": {
+      "submission_id": "SUB-002-unencrypted-pii",
+      "service_name": "customer-onboarding-api",
+      "owner_team": "Retail Onboarding Squad",
+      "change_type": "bau_change",
+      "tier": "tier_1",
+      "security": {
+        "encryption_at_rest": "NONE",
+        "encryption_in_transit": "TLS-1.2",
+        "rbac_enforced": false
+      },
+      "data": {
+        "handles_pii": true,
+        "pii_tokenization": false
+      },
+      "tech": {
+        "runtime": "node-20"
+      },
+      "resilience": {
+        "multi_az": true,
+        "rto_minutes": 15,
+        "rpo_minutes": 5
+      },
+      "regulatory": {
+        "in_scope": true,
+        "immutable_audit_log": false,
+        "retention_years": 3
+      }
+    }
+  },
+  "overall_verdict": "FAIL",
+  "summary": {
+    "FAIL": 3,
+    "INSUFFICIENT_INFO": 0,
+    "EXCEPTION": 0,
+    "PASS": 2,
+    "NOT_APPLICABLE": 0
+  },
+  "rule_results": [
+    {
+      "rule_id": "SEC-001",
+      "rule_version": "1.2.0",
+      "rule_sha256": "f6c71c06e3b9cd7f0dc5633e17f2706680ff3148d337e18c945bf009504391b5",
+      "domain": "security",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-001-encryption-and-pii.md",
+      "outcome": "FAIL",
+      "checked_inputs": {
+        "security.encryption_at_rest": "NONE",
+        "security.encryption_in_transit": "TLS-1.2"
+      },
+      "missing_inputs": [],
+      "failed_checks": [
+        {
+          "field": "security.encryption_at_rest",
+          "operator": "in",
+          "expected": [
+            "AES-256-KMS",
+            "AES-256-CMK"
+          ],
+          "actual": "NONE"
+        },
+        {
+          "field": "security.encryption_in_transit",
+          "operator": "equals",
+          "expected": "TLS-1.3",
+          "actual": "TLS-1.2"
+        }
+      ],
+      "exception_id": null,
+      "escalation": {
+        "action": "BLOCK_AND_ESCALATE",
+        "owner_role": "Security Architect",
+        "sla_hours": 24,
+        "queue": "ARCH-SEC"
+      },
+      "expected_outcome_guidance": "Block deployment until KMS encryption at rest and TLS 1.3 in transit are configured."
+    },
+    {
+      "rule_id": "SEC-002",
+      "rule_version": "1.1.0",
+      "rule_sha256": "895649c8956a518ef857c27311e82a92684a400b509cef2dfd7c75d084775558",
+      "domain": "security",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-001-encryption-and-pii.md",
+      "outcome": "FAIL",
+      "checked_inputs": {
+        "data.pii_tokenization": false,
+        "security.rbac_enforced": false
+      },
+      "missing_inputs": [],
+      "failed_checks": [
+        {
+          "field": "data.pii_tokenization",
+          "operator": "equals",
+          "expected": true,
+          "actual": false
+        },
+        {
+          "field": "security.rbac_enforced",
+          "operator": "equals",
+          "expected": true,
+          "actual": false
+        }
+      ],
+      "exception_id": null,
+      "escalation": {
+        "action": "BLOCK_AND_ESCALATE",
+        "owner_role": "Data Protection Officer",
+        "sla_hours": 24,
+        "queue": "ARCH-DATA"
+      },
+      "expected_outcome_guidance": "Block deployment until field-level PII tokenization/masking and RBAC are enabled."
+    },
+    {
+      "rule_id": "TEC-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "e9a0d85ef5d9f5ba798cac3a7af0653d1db1edba6a8506a3c3cabc6ab94abf7e",
+      "domain": "tech",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "tech.runtime": "node-20"
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Service runs on an approved LTS runtime."
+    },
+    {
+      "rule_id": "RES-001",
+      "rule_version": "1.1.0",
+      "rule_sha256": "2c1a2cb0f82106f70654640e7380f11c2b313a83959752ad41a71539604c208b",
+      "domain": "resilience",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "resilience.multi_az": true,
+        "resilience.rto_minutes": 15,
+        "resilience.rpo_minutes": 5
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Tier-1 multi-AZ deployment and RTO/RPO targets verified."
+    },
+    {
+      "rule_id": "REG-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "1acaa35862a31f8c1c81fbef71dabd83041651d04bacc7cb9d03c7e9de90ab8d",
+      "domain": "regulatory",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "FAIL",
+      "checked_inputs": {
+        "regulatory.immutable_audit_log": false,
+        "regulatory.retention_years": 3
+      },
+      "missing_inputs": [],
+      "failed_checks": [
+        {
+          "field": "regulatory.immutable_audit_log",
+          "operator": "equals",
+          "expected": true,
+          "actual": false
+        },
+        {
+          "field": "regulatory.retention_years",
+          "operator": "gte",
+          "expected": 7,
+          "actual": 3
+        }
+      ],
+      "exception_id": null,
+      "escalation": {
+        "action": "BLOCK_AND_ESCALATE",
+        "owner_role": "Compliance & Risk Lead",
+        "sla_hours": 12,
+        "queue": "ARCH-REG"
+      },
+      "expected_outcome_guidance": "Block deployment until immutable audit logging and >= 7-year retention are configured."
+    }
+  ],
+  "exceptions_applied": [],
+  "manual_review_checklist": [
+    {
+      "rule_id": "SEC-001",
+      "specialist_role": "Security Architect",
+      "required_artifact": "STRIDE Threat Model & Key-Management Review",
+      "reason": "Automated check verifies declared encryption settings; custom KMS policies and trust boundaries require specialist review."
+    },
+    {
+      "rule_id": "SEC-002",
+      "specialist_role": "Data Protection Officer (DPO)",
+      "required_artifact": "Data Protection Impact Assessment (DPIA)",
+      "reason": "Automated flags cannot assess legal basis, consent scope, or cross-border residency legality."
+    },
+    {
+      "rule_id": "RES-001",
+      "specialist_role": "SRE / Platform Architect",
+      "required_artifact": "Failover / Chaos Test Evidence & Blast-Radius Plan",
+      "reason": "Declared RTO/RPO targets must be backed by human-verified failover testing and cross-domain blast-radius review."
+    },
+    {
+      "rule_id": "REG-001",
+      "specialist_role": "Compliance Officer",
+      "required_artifact": "Regulatory Control Mapping & Audit Log Sample",
+      "reason": "Automated check confirms retention setting; legal sufficiency of logged fields requires Compliance review."
+    }
+  ]
+}

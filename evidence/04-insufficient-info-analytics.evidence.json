@@ -1,0 +1,155 @@
+{
+  "evidence_id": "4279c60d-7c54-449b-8d9f-081a5e7d377c",
+  "evaluated_at": "2026-12-14T07:39:46.587503Z",
+  "git_commit_sha": "351116a",
+  "rule_pack": {
+    "pack_id": "enterprise-arch-governance",
+    "version": "2026.12.1",
+    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+  },
+  "submission": {
+    "submission_id": "SUB-004-analytics-pipeline",
+    "service_name": "market-risk-analytics",
+    "owner_team": "Risk Analytics Engineering",
+    "change_type": "new_service",
+    "tier": "tier_1",
+    "manifest_sha256": "e94a0f1abe2293457c7939ca4600a9269e082faa3ba5a5445388df373b73301f",
+    "raw_manifest_snapshot": {
+      "submission_id": "SUB-004-analytics-pipeline",
+      "service_name": "market-risk-analytics",
+      "owner_team": "Risk Analytics Engineering",
+      "change_type": "new_service",
+      "tier": "tier_1",
+      "security": {
+        "encryption_at_rest": "AES-256-KMS",
+        "encryption_in_transit": "unknown",
+        "rbac_enforced": true
+      },
+      "data": {
+        "handles_pii": false
+      },
+      "tech": {
+        "runtime": "python-3.12"
+      },
+      "resilience": {
+        "multi_az": true
+      },
+      "regulatory": {
+        "in_scope": false
+      }
+    }
+  },
+  "overall_verdict": "INSUFFICIENT_INFO",
+  "summary": {
+    "FAIL": 0,
+    "INSUFFICIENT_INFO": 2,
+    "EXCEPTION": 0,
+    "PASS": 1,
+    "NOT_APPLICABLE": 2
+  },
+  "rule_results": [
+    {
+      "rule_id": "SEC-001",
+      "rule_version": "1.2.0",
+      "rule_sha256": "f6c71c06e3b9cd7f0dc5633e17f2706680ff3148d337e18c945bf009504391b5",
+      "domain": "security",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-001-encryption-and-pii.md",
+      "outcome": "INSUFFICIENT_INFO",
+      "checked_inputs": {
+        "security.encryption_at_rest": "AES-256-KMS",
+        "security.encryption_in_transit": "unknown"
+      },
+      "missing_inputs": [
+        "security.encryption_in_transit"
+      ],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": {
+        "action": "CLARIFICATION_REQUIRED",
+        "assignee": "Risk Analytics Engineering",
+        "missing_fields": [
+          "security.encryption_in_transit"
+        ]
+      },
+      "expected_outcome_guidance": "Request explicit encryption_at_rest and encryption_in_transit configuration from submitting engineer."
+    },
+    {
+      "rule_id": "SEC-002",
+      "rule_version": "1.1.0",
+      "rule_sha256": "895649c8956a518ef857c27311e82a92684a400b509cef2dfd7c75d084775558",
+      "domain": "security",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "Submission outside rule scope."
+    },
+    {
+      "rule_id": "TEC-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "e9a0d85ef5d9f5ba798cac3a7af0653d1db1edba6a8506a3c3cabc6ab94abf7e",
+      "domain": "tech",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "tech.runtime": "python-3.12"
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Service runs on an approved LTS runtime."
+    },
+    {
+      "rule_id": "RES-001",
+      "rule_version": "1.1.0",
+      "rule_sha256": "2c1a2cb0f82106f70654640e7380f11c2b313a83959752ad41a71539604c208b",
+      "domain": "resilience",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "INSUFFICIENT_INFO",
+      "checked_inputs": {
+        "resilience.multi_az": true,
+        "resilience.rto_minutes": null,
+        "resilience.rpo_minutes": null
+      },
+      "missing_inputs": [
+        "resilience.rto_minutes",
+        "resilience.rpo_minutes"
+      ],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": {
+        "action": "CLARIFICATION_REQUIRED",
+        "assignee": "Risk Analytics Engineering",
+        "missing_fields": [
+          "resilience.rto_minutes",
+          "resilience.rpo_minutes"
+        ]
+      },
+      "expected_outcome_guidance": "Provide multi_az, rto_minutes, and rpo_minutes in the manifest."
+    },
+    {
+      "rule_id": "REG-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "1acaa35862a31f8c1c81fbef71dabd83041651d04bacc7cb9d03c7e9de90ab8d",
+      "domain": "regulatory",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "Submission outside rule scope."
+    }
+  ],
+  "exceptions_applied": [],
+  "manual_review_checklist": [
+    {
+      "rule_id": "SEC-001",
+      "specialist_role": "Security Architect",
+      "required_artifact": "STRIDE Threat Model & Key-Management Review",
+      "reason": "Automated check verifies declared encryption settings; custom KMS policies and trust boundaries require specialist review."
+    },
+    {
+      "rule_id": "RES-001",
+      "specialist_role": "SRE / Platform Architect",
+      "required_artifact": "Failover / Chaos Test Evidence & Blast-Radius Plan",
+      "reason": "Declared RTO/RPO targets must be backed by human-verified failover testing and cross-domain blast-radius review."
+    }
+  ]
+}

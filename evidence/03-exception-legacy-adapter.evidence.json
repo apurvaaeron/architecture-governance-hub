@@ -1,0 +1,165 @@
+{
+  "evidence_id": "663ca837-9745-4f10-9840-b32e1c5c16ac",
+  "evaluated_at": "2026-12-14T07:39:46.510761Z",
+  "git_commit_sha": "351116a",
+  "rule_pack": {
+    "pack_id": "enterprise-arch-governance",
+    "version": "2026.12.1",
+    "sha256": "28c0eabccf0c18c40d003b4d4e9ee54a5570c9c52a2c025752c14b29974b5312"
+  },
+  "submission": {
+    "submission_id": "SUB-003-legacy-adapter",
+    "service_name": "swift-settlement-adapter",
+    "owner_team": "Clearing & Settlement Engineering",
+    "change_type": "bau_change",
+    "tier": "tier_2",
+    "manifest_sha256": "0b252e7c604e2111c768e4fb128e883fd046b2b79b7aca7f2d7f4b9427e59131",
+    "raw_manifest_snapshot": {
+      "submission_id": "SUB-003-legacy-adapter",
+      "service_name": "swift-settlement-adapter",
+      "owner_team": "Clearing & Settlement Engineering",
+      "change_type": "bau_change",
+      "tier": "tier_2",
+      "security": {
+        "encryption_at_rest": "AES-256-KMS",
+        "encryption_in_transit": "TLS-1.3",
+        "rbac_enforced": true
+      },
+      "data": {
+        "handles_pii": false
+      },
+      "tech": {
+        "runtime": "java-11"
+      },
+      "resilience": {
+        "multi_az": true,
+        "rto_minutes": 30,
+        "rpo_minutes": 10
+      },
+      "regulatory": {
+        "in_scope": true,
+        "immutable_audit_log": true,
+        "retention_years": 7
+      }
+    }
+  },
+  "overall_verdict": "EXCEPTION",
+  "summary": {
+    "FAIL": 0,
+    "INSUFFICIENT_INFO": 0,
+    "EXCEPTION": 1,
+    "PASS": 2,
+    "NOT_APPLICABLE": 2
+  },
+  "rule_results": [
+    {
+      "rule_id": "SEC-001",
+      "rule_version": "1.2.0",
+      "rule_sha256": "f6c71c06e3b9cd7f0dc5633e17f2706680ff3148d337e18c945bf009504391b5",
+      "domain": "security",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-001-encryption-and-pii.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "security.encryption_at_rest": "AES-256-KMS",
+        "security.encryption_in_transit": "TLS-1.3"
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Approved KMS encryption at rest and TLS 1.3 in transit verified."
+    },
+    {
+      "rule_id": "SEC-002",
+      "rule_version": "1.1.0",
+      "rule_sha256": "895649c8956a518ef857c27311e82a92684a400b509cef2dfd7c75d084775558",
+      "domain": "security",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "Submission outside rule scope."
+    },
+    {
+      "rule_id": "TEC-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "e9a0d85ef5d9f5ba798cac3a7af0653d1db1edba6a8506a3c3cabc6ab94abf7e",
+      "domain": "tech",
+      "severity": "high",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "EXCEPTION",
+      "checked_inputs": {
+        "tech.runtime": "java-11"
+      },
+      "missing_inputs": [],
+      "failed_checks": [
+        {
+          "field": "tech.runtime",
+          "operator": "in",
+          "expected": [
+            "java-17",
+            "java-21",
+            "node-20",
+            "node-22",
+            "python-3.11",
+            "python-3.12"
+          ],
+          "actual": "java-11"
+        }
+      ],
+      "exception_id": "EXC-2026-042",
+      "escalation": null,
+      "expected_outcome_guidance": "Time-bound waiver permitted only with documented migration path and Platform Architect approval."
+    },
+    {
+      "rule_id": "RES-001",
+      "rule_version": "1.1.0",
+      "rule_sha256": "2c1a2cb0f82106f70654640e7380f11c2b313a83959752ad41a71539604c208b",
+      "domain": "resilience",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "Submission outside rule scope."
+    },
+    {
+      "rule_id": "REG-001",
+      "rule_version": "1.0.0",
+      "rule_sha256": "1acaa35862a31f8c1c81fbef71dabd83041651d04bacc7cb9d03c7e9de90ab8d",
+      "domain": "regulatory",
+      "severity": "critical",
+      "adr_ref": "docs/adrs/ADR-002-runtime-resilience-audit.md",
+      "outcome": "PASS",
+      "checked_inputs": {
+        "regulatory.immutable_audit_log": true,
+        "regulatory.retention_years": 7
+      },
+      "missing_inputs": [],
+      "failed_checks": [],
+      "exception_id": null,
+      "escalation": null,
+      "expected_outcome_guidance": "Immutable audit logging with >= 7-year retention verified."
+    }
+  ],
+  "exceptions_applied": [
+    {
+      "exception_id": "EXC-2026-042",
+      "submission_id": "SUB-003-legacy-adapter",
+      "rule_id": "TEC-001",
+      "status": "approved",
+      "approver": "Priya Nair (Platform Architect & Operational Risk Delegate)",
+      "approved_at": "2026-11-15T10:00:00Z",
+      "expires_at": "2027-03-31T23:59:59Z",
+      "rationale": "Legacy settlement adapter scheduled for Strangler-Fig migration to Java 21 in Q1 2027 (Transition Plan TP-019).",
+      "compensating_controls": [
+        "Isolated in private VPC subnet with zero direct internet egress",
+        "Runtime vulnerability scanning (Trivy) enforced on every build",
+        "Mandatory decommission milestone tracked in Jira EPIC-4410"
+      ],
+      "days_until_expiry": 107
+    }
+  ],
+  "manual_review_checklist": [
+    {
+      "rule_id": "TEC-001",
+      "specialist_role": "Principal / Domain Architect",
+      "required_artifact": "Architecture Trade-off ADR (for novel runtime requests)",
+      "reason": "Verify compensating controls for active waiver."
+    }
+  ]
+}
