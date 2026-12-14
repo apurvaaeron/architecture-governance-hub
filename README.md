@@ -51,7 +51,7 @@ The engine validates every manifest, rule pack, rule, and exception against JSON
 
 ## Key Deliverables to Review
 
-- **Presentation (10 slides, explains every design choice):** `docs/presentation.html` (open in any browser; arrow keys to navigate)
+- **Presentation (11 slides, explains every design choice):** `docs/presentation.html` (open in any browser; arrow keys to navigate)
 - **Visual Walkthrough (Interactive):** `docs/walkthrough.html` (standalone HTML—open in any browser, no server needed)
 - **Full Technical Design (All 6 Challenges + Trade-offs + AI Disclosure):** `docs/TECHNICAL_DESIGN.md`
 - **Optional 5-Slide Panel Outline:** `docs/SLIDES_OUTLINE.md`
